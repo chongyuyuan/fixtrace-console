@@ -9,7 +9,7 @@ const fh = h => h >= 100 ? Math.round(h).toLocaleString('en-US') : h >= 10 ? h.t
 const fn = n => Math.round(n).toLocaleString('en-US');
 
 const STR = {
-  nav_home: ['总览', 'Overview'], nav_cov: ['品牌浏览', 'Browse'], nav_search: ['检索', 'Search'], nav_ep: ['样例片段', 'Sample episode'], nav_slice: ['切片与报价', 'Slice & quote'],
+  nav_home: ['总览', 'Overview'], nav_cov: ['品牌浏览', 'Browse'], nav_search: ['检索', 'Search'], nav_ep: ['样例片段', 'Sample episode'], nav_external: ['第三方样例', 'External samples'], sample_mocap: ['RoboMoCap · 室内工具作业','RoboMoCap · Workshop tool task'], sample_robocap: ['RoboCap-10k · 车顶饰条拆卸','RoboCap-10k · Roof trim removal'], nav_slice: ['切片与报价', 'Slice & quote'],
   org: ['演示账户', 'Demo account'], ask: ['问 Fixtrace', 'Ask Fixtrace'],
   s_h: ['用一句话找到你要的片段', 'Describe the episodes you need'], s_go: ['检索', 'Search'],
   e_real: ['真实数据 · 公开样例', 'Real data · public sample'], e_h: ['用螺丝刀拧入、拧出螺丝', 'Driving a screw in and out with a screwdriver'],
@@ -504,8 +504,12 @@ function ask(q) {
 function answer(q) {
   const s = q.toLowerCase(), f = parseQ(q), hasF = f.b || f.sys || f.pt;
   if (/同步|误差|质量|sync|quality|drift|样例|sample/.test(s)) {
+    if(!/robomocap/.test(s) && (location.hash.startsWith('#/robocap') || /robocap|车顶饰条|roof trim/.test(s)) && window.FT_ROBOCAP_MOTION){
+      const a=window.FT_ROBOCAP_MOTION;
+      return say(`<p>${L('RoboCap-10k 车顶饰条片段：六路摄像机各 486 帧，文件内六路时间戳逐帧一致。','RoboCap-10k roof-trim episode: 486 frames in each of six camera views, with matching recorded capture timestamps.')}</p><p>${L('头部姿态相对视频的最大记录时间戳差：','Maximum recorded pose/video timestamp delta:')} <b class="mono">${a.head_max_delta_ns} ns</b>。 ${L('这不是感知准确率或 FixTrace 设备的实测结果。','This is not pose accuracy or a measurement of a FixTrace rig.')}</p>`, ['read episode.qa(robocap-10k/roof-trim)'], [[L('打开 RoboCap 样例', 'Open RoboCap sample'), () => location.hash='#/robocap']]);
+    }
     const a = C.qa;
-    return say(`<p>${L('样例片段（RoboMoCap 公开数据，真实测量）：', 'Sample episode (RoboMoCap public data, measured):')}</p><ul><li>${L('IMU 与动捕互相关峰值', 'IMU–mocap cross-corr peak')} <b class="mono">${a.sync_peak_corr}</b></li><li>${L('时钟漂移', 'Clock drift')} <b class="mono">${a.drift_ppm} ppm</b>${L('（整段约 4 ms）', ' (≈4 ms over the take)')}</li><li>${L('分窗延迟离散', 'Lag scatter')} <b class="mono">${a.lag_scatter_ms} ms</b></li><li>${L('SLAM 轨迹误差中位数', 'SLAM ATE median')} <b class="mono">${a.slam_ate_mm_median} mm</b></li></ul><p class="mute">${L('Fixtrace 自己的设备用同一块单片机硬件触发所有相机，交付时每个片段都附同样的报告。', 'Fixtrace rigs hardware-trigger every camera from one MCU; each delivered episode carries the same report.')}</p>`, ['read episode.qa(robomocap/SM35/session_004)'], [[L('打开样例片段', 'Open sample episode'), () => location.hash = '#/episode']]);
+    return say(`<p>${L('样例片段（RoboMoCap 公开数据，真实测量）：', 'Sample episode (RoboMoCap public data, measured):')}</p><ul><li>${L('IMU 与动捕互相关峰值', 'IMU–mocap cross-corr peak')} <b class="mono">${a.sync_peak_corr}</b></li><li>${L('时钟漂移', 'Clock drift')} <b class="mono">${a.drift_ppm} ppm</b>${L('（整段约 4 ms）', ' (≈4 ms over the take)')}</li><li>${L('分窗延迟离散', 'Lag scatter')} <b class="mono">${a.lag_scatter_ms} ms</b></li><li>${L('SLAM 轨迹误差中位数', 'SLAM ATE median')} <b class="mono">${a.slam_ate_mm_median} mm</b></li></ul><p class="mute">${L('这些指标只适用于这个第三方示例，不代表 FixTrace 自采设备。', 'These metrics describe this third-party example, not a FixTrace capture rig.')}</p>`, ['read episode.qa(robomocap/SM35/session_004)'], [[L('打开样例片段', 'Open sample episode'), () => location.hash = '#/episode']]);
   }
   if (/价格|报价|多少钱|费用|price|cost|quote/.test(s)) {
     const hm = s.match(/(\d+)\s*(小时|h|hour)/), h = hm ? +hm[1] : 100;
@@ -603,7 +607,7 @@ $('#sim').addEventListener('click', ev => { const t = ev.target.closest('[data-g
 
 /* ================= credits ================= */
 function renderFoot() {
-  $('#footnote').textContent = L('品牌名称和车辆照片仅用于标识车型，不代表品牌方认可；车型覆盖数据为示意。样例片段来自 RoboMoCap（CC BY 4.0）。', 'Brand names and vehicle photos only identify models and imply no endorsement; coverage figures are illustrative. Sample episode from RoboMoCap (CC BY 4.0).');
+  $('#footnote').textContent = L('品牌名称和车辆照片仅用于标识车型，不代表品牌方认可；车型覆盖数据为示意。样例片段分别来自 RoboMoCap 和 RoboCap-10k（CC BY 4.0）。', 'Brand names and vehicle photos only identify models and imply no endorsement; coverage figures are illustrative. Sample episodes from RoboMoCap and RoboCap-10k (CC BY 4.0).');
   $('#crbtn').textContent = L('图片来源', 'Photo credits'); $('#crh').textContent = L('图片来源（Wikimedia Commons）', 'Photo credits (Wikimedia Commons)');
   $('#crlist').innerHTML = Object.entries(CARS).map(([k, p]) => `<div><span class="mono" style="color:var(--mute)">${esc(k)}</span> · ${esc(p.title)} — ${L('作者', 'by')} ${esc(p.artist)} · <a href="${esc(p.license_url || '#')}" target="_blank" rel="noopener">${esc(p.license)}</a> · <a href="${esc(p.source)}" target="_blank" rel="noopener">${L('原图', 'source')}</a></div>`).join('') + `<div style="margin-top:10px">${L('照片经缩放和裁切显示。', 'Photos are shown resized and cropped.')}</div>`;
 }
@@ -614,12 +618,13 @@ $('#credits').addEventListener('click', e => { if (e.target.id === 'credits') $(
 function route() {
   const [path] = location.hash.slice(1).split('?'), parts = (path || '/').split('/').filter(Boolean), v = parts[0] || 'home';
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === (v === 'sim' ? 'search' : v)));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === (v === 'sim' ? 'search' : v === 'robocap' ? 'episode' : v)));
   if (v !== 'episode' && EP.playing) setPlay(false);
   if (window.heroEnter) v === 'home' ? heroEnter() : heroLeave();
   if (v === 'browse') { B.b = parts[1] || null; B.s = parts[2] || null; B.g = parts[3] ? decodeURIComponent(parts[3]) : null; if (!B.g) B.sys = null; renderBrowse(); }
   if (v === 'search') renderSearch();
   if (v === 'episode') { epInit(); }
+  if (window.FTRoboCap) v === 'robocap' ? window.FTRoboCap.enter(LANG) : window.FTRoboCap.leave();
   if (v === 'slice') renderSlice();
   if (v === 'sim') renderSim(decodeURIComponent(parts[1] || ''));
   scrollTo(0, 0);

@@ -12,3 +12,16 @@ A scripted, static demo of a buyer-facing data console for embodied car-repair d
 - **Sample episode:** [BitRobot/robomocap](https://huggingface.co/datasets/BitRobot/robomocap), session SM35/session_004, CC BY 4.0. Modified: a 15 s window was cut, re-encoded to H.264, and some views were rotated or flipped.
 - **Vehicle photos (`img/cars/`):** Wikimedia Commons, CC BY-SA / CC0. Per-image author, license and source are in `img/cars/credits.json` and in the on-page credits dialog. Brand and model names identify vehicles only; no endorsement is implied.
 - **three.js r128** and OrbitControls (`vendor/`), MIT License.
+
+## RoboCap-10k external samples (preview)
+
+The Console navigation links to `robocap-preview.html`. This page indexes two [Grounded Superintelligence RoboCap-10k](https://huggingface.co/datasets/groundedsi/RoboCap-10k) public samples and links to the full episodes in the official viewer. The two embedded 8-second MP4s are publisher public previews, re-encoded with portions of the frame masked. The full source recordings are not rehosted. Source metadata is summarized bilingually and credited under CC BY 4.0. These clips do not contribute to Fixtrace inventory or buyer acceptance figures.
+
+The car roof-trim sample links to `robocap-six.html`, a route into the unified review. All six streams have 486 aligned source frames. The 30 fps mosaic downsizes and re-encodes each view for the web but keeps every source frame. Street-facing side views are intentionally blurred more heavily. Source capture offsets and publisher annotation boundaries are downloadable as JSON. The web export blurs background regions and the wearer’s face area to reduce readable identifying detail; do not treat it as FixTrace footage.
+
+## Unified sample viewer / 统一样本查看器
+
+- From **样例片段 / Sample episode**, switch between **RoboMoCap** (`#/episode`) and **RoboCap-10k** (`#/robocap`). Both use the Console's 3D / main video / metadata / camera strip / timeline layout.
+- RoboCap-10k source: Grounded Superintelligence, episode `ep_d39199e80a8a0325b5e7caa8` ([source](https://robocap10k.com/viewer?ep=ep_d39199e80a8a0325b5e7caa8), [paper](https://arxiv.org/abs/2611.26916), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each of six source views has 486 decoded frames. The website downsizes to 480×270 per view, stitches tiles and encodes at 30 fps without removing frames. Pose points and timestamps are sourced from that recording. FLU coordinates are converted from the rig frame using recorded transforms and recentered at the first head pose; visualization edge lines are added. Hand interpolation flags and the publisher's annotation boundaries are retained.
+- Recommended local preview: run `python3 -m http.server 8000` from this directory and open `http://localhost:8000/#/robocap` in a browser. No sign-in, build step, relaying API or backend.
+- **Publication:** The public preview is masked and downscaled throughout the video, not only in its thumbnails. It excludes the raw RRD and account credentials. Preserve attribution and do not characterize these samples as your own capture.

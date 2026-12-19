@@ -428,6 +428,30 @@ body.home .foot{display:none}
 .bwc.wide .bwn{font-size:28px}
 @media (max-width:1000px){.bwg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:200px}.bwkpi div{padding:0 14px}.bwkpi dd{font-size:19px}}
 @media (max-width:640px){.bwc.big{grid-row:span 1}.bwc.big .bwn{font-size:30px}.bwkpi{flex-wrap:wrap;row-gap:14px}.bwsys{display:none!important}.bwg{grid-auto-rows:170px}.bwn{font-size:18px}.bws{display:none}}
+/* Shared sample switcher and RoboCap-specific data channels. */
+.sample-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 17px}
+.sample-tabs a{text-decoration:none}.sample-tabs .current{border-color:var(--acc);color:var(--acc);background:#122520}
+.rc-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.rc-grid .ph .kbtn{height:27px;font-size:12px;padding:0 8px}
+#rc-scene,#rc-main{position:absolute;inset:44px 0 0;width:100%;height:calc(100% - 44px);background:#0b1015}
+#rc-3d{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#rc-3d:active{cursor:grabbing}
+#rc-video{position:absolute;bottom:1px;width:1px;height:1px;opacity:0;pointer-events:none}
+#rc-error{position:absolute;inset:52px 10px auto;padding:8px;color:var(--ink2);border:1px solid var(--line);border-radius:8px;background:var(--p1)}
+#rc-error:empty{display:none}
+.rc-rule{border-top:1px solid var(--line)}.rc-leg{bottom:8px}
+.rc-grid .views{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.rc-grid .vt{aspect-ratio:1.65}.rc-grid .vt canvas{display:block;width:100%;height:100%;object-fit:cover}
+.rc-transport{flex-wrap:wrap}.rc-transport .kbtn{padding:0 9px}
+.rc-transport .mono{font-size:12px;white-space:nowrap}
+#rc-capture{margin-left:auto}
+.rc-grid .rc-seek-row{padding:6px 8px 6px 0;min-height:36px}.rc-grid .rc-seek-row p{margin:0;font-size:13px;color:var(--ink2)}
+#rc-seek{width:100%;accent-color:var(--acc);margin:0}
+#rc-segments{display:flex;gap:3px;padding:4px 8px 4px 0}
+#rc-segments button{border:1px solid #31594b;background:#122820;border-radius:4px;color:#c4f3df;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:11px var(--sans);padding:5px;min-width:0}
+#rc-segments button.on{background:var(--acc);color:#072119}
+#rc-src a{color:var(--acc)}
+@media(max-width:640px){.rc-grid .views{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-grid .trk{grid-template-columns:86px minmax(0,1fr)}#rc-capture{margin-left:0}.rc-dim{font-size:10px}}
 </style>
 </head>
 <body>
@@ -438,6 +462,7 @@ body.home .foot{display:none}
     <a href="#/browse" data-v="browse" data-i="nav_cov">品牌浏览</a>
     <a href="#/search" data-v="search" data-i="nav_search">检索</a>
     <a href="#/episode" data-v="episode" data-i="nav_ep">样例片段</a>
+    <a href="./robocap-preview.html" data-i="nav_external">第三方样例</a>
     <a href="#/slice" data-v="slice"><span data-i="nav_slice">切片与报价</span><span class="n" id="cartn">0</span></a>
   </nav>
   <div class="hr">
@@ -483,6 +508,10 @@ body.home .foot{display:none}
 
 <!-- EPISODE -->
 <section class="view" id="v-episode"><div class="wrap">
+  <div class="sample-tabs" aria-label="样本切换">
+    <a class="kbtn current" aria-current="page" href="#/episode" data-i="sample_mocap">RoboMoCap · 室内工具作业</a>
+    <a class="kbtn" href="#/robocap" data-i="sample_robocap">RoboCap-10k · 车顶饰条拆卸</a>
+  </div>
   <div class="ehead">
     <div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="real" data-i="e_real">真实数据 · 公开样例</span><span class="mono mute" style="font-size:13px">robomocap / SM35 / session_004 · 23.0–38.0 s</span></div>
@@ -517,6 +546,49 @@ body.home .foot{display:none}
         <label style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)"><input type="checkbox" id="snd" style="accent-color:var(--acc)"> <span data-i="snd">声音</span></label>
       </div>
       <div class="tracks" id="tracks"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ROBOCAP EPISODE: same Console layout, different source and channels -->
+<section class="view" id="v-robocap"><div class="wrap">
+  <div class="sample-tabs" aria-label="样本切换">
+    <a class="kbtn" href="#/episode" data-i="sample_mocap">RoboMoCap · 室内工具作业</a>
+    <a class="kbtn current" aria-current="page" href="#/robocap" data-i="sample_robocap">RoboCap-10k · 车顶饰条拆卸</a>
+  </div>
+  <div class="ehead"><div>
+    <div class="rc-tags"><span class="real" id="rc-source">RoboCap-10k · 真实第三方样例</span><span class="mono mute" id="rc-id"></span></div>
+    <h1 id="rc-title">拆卸汽车车顶饰条</h1><p id="rc-intro"></p>
+  </div><div class="sp"><button type="button" class="kbtn" id="rc-audit">审计 JSON</button></div></div>
+  <div class="egrid rc-grid">
+    <div class="panel e3d"><div class="ph"><h2 id="rc-3d-label">3D 动作</h2><button type="button" class="kbtn sp" id="rc-reset">重置视角</button></div>
+      <div id="rc-scene"><canvas id="rc-3d" tabindex="0" aria-label="可旋转的头部和双手三维关键点"></canvas></div>
+      <div class="olay rc-leg"><span style="--c:var(--lh)" id="rc-left-legend">左手 21 点</span><span style="--c:var(--rh)" id="rc-right-legend">右手 21 点</span><span style="--c:var(--cam)" id="rc-head-legend">头部轨迹和朝向</span></div>
+    </div>
+    <div class="panel emain"><div class="ph"><h2 id="rc-view-title">前视左目</h2><span class="sp mono mute rc-dim">480×270 · 30 fps</span></div>
+      <canvas id="rc-main" width="640" height="360" aria-label="所选相机画面"></canvas>
+      <video id="rc-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video><p id="rc-error" role="status"></p>
+    </div>
+    <div class="panel eside"><div class="ph"><h2 id="rc-meta-title">片段信息</h2></div>
+      <dl class="kv" id="rc-meta"></dl>
+      <div class="ph rc-rule"><h2 id="rc-qa-title">同步与质量</h2><span class="sp real" id="rc-fact">已核对</span></div>
+      <div class="qa" id="rc-qa"></div><div class="src" id="rc-src"></div>
+    </div>
+    <div class="panel etl">
+      <div id="rc-views" class="views rc-views" aria-label="六个相机视角"></div>
+      <div class="transport rc-transport">
+        <button type="button" class="pb" id="rc-play" disabled>▶</button><button type="button" class="kbtn" id="rc-prev" disabled aria-label="上一帧">‹</button><button type="button" class="kbtn" id="rc-next" disabled aria-label="下一帧">›</button>
+        <span id="rc-time" class="mono">00:00.000</span><span id="rc-frame" class="mono mute"></span>
+        <div class="spd" id="rc-speeds"><button type="button" data-rc-speed=".25">0.25×</button><button type="button" data-rc-speed=".5">0.5×</button><button type="button" data-rc-speed="1" class="on">1×</button></div>
+        <span id="rc-capture" class="mono mute"></span>
+      </div>
+      <div class="tracks">
+        <div class="trk rc-seek-row"><span id="rc-timeline">共享时间轴</span><input id="rc-seek" aria-label="帧号 1–486" type="range" min="1" max="486" value="1" disabled></div>
+        <div class="trk ann rc-annotations"><span id="rc-labels-title">动作标注</span><div id="rc-segments"></div></div>
+        <div class="trk"><span id="rc-displ-label">头部位移</span><canvas id="rc-displ" aria-label="头部相对位移曲线"></canvas></div>
+        <div class="trk"><span id="rc-hands-label">手部状态</span><canvas id="rc-hand-track" aria-label="左手和右手跟踪状态"></canvas></div>
+        <div class="trk rc-seek-row"><span id="rc-current-label">当前动作</span><p id="rc-current"></p></div>
+      </div>
     </div>
   </div>
 </div></section>
@@ -562,6 +634,8 @@ body.home .foot{display:none}
 <script src="vendor/OrbitControls.js"></script>
 <script src="data/clip.js"></script>
 <script src="data/cars.js"></script>
+<script src="data/robocap/roof-motion.js"></script>
+<script src="robocap-episode.js"></script>
 <script src="app.js"></script>
 <script src="hero.js"></script>
 </body>
