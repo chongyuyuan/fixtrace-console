@@ -10,7 +10,7 @@
 <body>
 <header class="top"><div><a class="brand" href="./index.html" id="back"><span class="logo" aria-hidden="true"></span>Fixtrace Console <span id="backLabel" class="muted tiny"></span></a><button id="lang" class="btn" type="button"></button></div></header>
 <main>
-<section class="hero"><p class="eyebrow">EXTERNAL SAMPLE LIBRARY / ROBOCAP-10K</p><h1 id="title"></h1><p id="intro" class="intro"></p><span class="tag verified" id="sourceTag"></span></section>
+<section class="hero"><p class="eyebrow">EXTERNAL SAMPLE LIBRARY / ROBOCAP-10K</p><h1 id="title"></h1><p id="intro" class="intro"></p><span class="tag verified" id="sourceTag"></span> <a href="./index.html?v=sample-library-3#/robocap" id="allReviews" class="button tiny"></a></section>
 <div class="layout">
 <aside class="panel" aria-labelledby="collectionTitle"><h2 id="collectionTitle"></h2><div id="rail" class="rail"></div></aside>
 <section class="panel detail" aria-labelledby="clipTitle">
@@ -57,7 +57,7 @@ function render(focus=false){
  Object.entries(T).forEach(([id,val])=>$(id).textContent=l(val));$('backLabel').textContent=l(pairs('返回总览','Overview'));$('lang').textContent=lang==='zh'?'English':'中文';
  $('lang').setAttribute('aria-label',lang==='zh'?'Switch to English':'切换中文');
  const c=C[current];$('rail').replaceChildren(...C.map((x,i)=>{const b=el('button');b.type='button';b.setAttribute('aria-pressed',String(i===current));b.dataset.i=i;b.append(el('span',l(x.type),'mono'),el('b',l(x.title)),el('span','00:'+x.s,'mono'));b.onclick=()=>{current=i; history.replaceState(null,'','#'+x.id);render(true)};return b}));
- $('sixReview').hidden=current!==0;$('sixReview').textContent=l(pairs('六视角逐帧审阅 →','Open 6-view frame review →'));
+ $('allReviews').textContent=l(pairs('打开六视角样本库 →','Open six-view sample library →')); $('sixReview').href='./index.html?v=sample-library-3'+(current===1?'&sample=brake':'')+'#/robocap';$('sixReview').textContent=l(pairs('六视角逐帧审阅 →','Open 6-view frame review →'));
  $('clipType').textContent=l(c.type);$('clipTitle').textContent=l(c.title);$('clipDesc').textContent=l(c.description);$('viewer').href=provider+c.id;
  if(video.dataset.episode!==c.id){video.pause();$('videoError').hidden=true;video.dataset.episode=c.id;video.src=(window.FIXTRACE_INLINE_VIDEOS||{})[c.id]||'./data/robocap/'+c.id+'.mp4'+(location.protocol==='file:'?'':'?v=source-views-2');video.load();}
  video.setAttribute('aria-label',l(c.title)+' · '+l(pairs('8 秒预览','8-second preview')));

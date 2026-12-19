@@ -25,3 +25,15 @@ The car roof-trim sample links to `robocap-six.html`, a route into the unified r
 - RoboCap-10k source: Grounded Superintelligence, episode `ep_d39199e80a8a0325b5e7caa8` ([source](https://robocap10k.com/viewer?ep=ep_d39199e80a8a0325b5e7caa8), [paper](https://arxiv.org/abs/2611.26916), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each of six source views has 486 decoded frames. The website downsizes to 480×270 per view, stitches tiles and encodes at 30 fps without removing frames. Pose points and timestamps are sourced from that recording. FLU coordinates are converted from the rig frame using recorded transforms and recentered at the first head pose; visualization edge lines are added. Hand interpolation flags and the publisher's annotation boundaries are retained.
 - Recommended local preview: run `python3 -m http.server 8000` from this directory and open `http://localhost:8000/#/robocap` in a browser. No sign-in, build step, relaying API or backend.
 - **Publication:** The public six-view preview is downscaled, tiled and re-encoded without additional masking. The publisher’s original processing is retained. It excludes the raw RRD and account credentials. Preserve attribution and do not characterize these samples as your own capture.
+
+## Additional synchronized RoboCap-10k examples
+
+From the RoboCap-10k sample tab, choose roof trim, front panel, hood filler, or scooter brake. Each new episode was extracted from its own public Rerun recording and independently checked for matching source capture timestamps in all six views and no dropped decoded frames in the web export:
+
+| Sample | Episode and source | Frames per view |
+| --- | --- | ---: |
+| Front panel / crossmember | [ep_aa5d4e34fd8b6bfc78659186](https://robocap10k.com/viewer?ep=ep_aa5d4e34fd8b6bfc78659186) | 305 |
+| Hood filler | [ep_662141b5cf1b31204f1d0251](https://robocap10k.com/viewer?ep=ep_662141b5cf1b31204f1d0251) | 1,016 |
+| Scooter drum brake | [ep_ba65b0c34733af2bcd50ecc3](https://robocap10k.com/viewer?ep=ep_ba65b0c34733af2bcd50ecc3) | 688 |
+
+Attribution: Grounded Superintelligence / RoboCap-10k, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The public viewer downscales and tiles the six streams; it does not apply any new blur. True source annotation boundaries and provider-estimated 3D head/hand pose are retained. These are third-party snippets, not whole work orders or FixTrace inventory.
