@@ -40,11 +40,11 @@ function syncLang(){
  [loc('手部','Hands'),loc('双手各 21 点','21 points per hand')],
  [loc('姿态','Pose'),loc('头部 6DoF；无全身骨架','Head 6DoF; no full body')],
  [loc('音频 / 腕相机','Audio / wrist cams'),loc('该样本无','Not in this sample')],
- [loc('显示版本','Web export'),loc('背景模糊 · 降分辨率 · 不抽帧','Background blurred; downscaled; all frames kept')]
+ [loc('显示版本','Web export'),loc('降分辨率 · 未加模糊 · 不抽帧','Downscaled; no added blur; all frames kept')]
  ];$('rc-meta').replaceChildren(...meta.flatMap(([k,x])=>[el('dt',k),el('dd',x)]));
  $('rc-qa').replaceChildren(...measures().map(([k,x,n])=>{const row=el('div',undefined,'row'),bar=el('span',undefined,'bar'),i=el('i');i.style.width=Math.max(3,n*100)+'%';bar.append(i);row.append(el('span',k,'nm'),el('span',x,'vl'),bar);return row;}));
  const src=$('rc-src');const link=el('a',loc('官方录制','Source recording'));link.href='https://robocap10k.com/viewer?ep='+D.id;link.target='_blank';link.rel='noopener noreferrer';
- src.replaceChildren(document.createTextNode(loc('来源：Grounded Superintelligence / RoboCap-10k。第三方，非 FixTrace 自采。视频已模糊背景、拼接与转码；3D 使用发布方估计值。','Grounded Superintelligence / RoboCap-10k; not FixTrace capture. Background blurred; video tiled and re-encoded; 3D uses provider estimates.')),el('br'),link,document.createTextNode(' · '));const lic=el('a','CC BY 4.0');lic.href='https://creativecommons.org/licenses/by/4.0/';lic.target='_blank';lic.rel='noopener noreferrer';src.append(lic);
+ src.replaceChildren(document.createTextNode(loc('来源：Grounded Superintelligence / RoboCap-10k。第三方，非 FixTrace 自采。保留发布方原有处理；本页仅降分辨率、拼接与转码。3D 使用发布方估计值。','Grounded Superintelligence / RoboCap-10k; not FixTrace capture. Publisher processing retained. Video downscaled, tiled and re-encoded only; 3D uses provider estimates.')),el('br'),link,document.createTextNode(' · '));const lic=el('a','CC BY 4.0');lic.href='https://creativecommons.org/licenses/by/4.0/';lic.target='_blank';lic.rel='noopener noreferrer';src.append(lic);
  $('rc-id').textContent='RoboCap-10k / '+D.id;
  scene.setAttribute('aria-label',loc('可旋转的三维头部和双手。方向键旋转。','Rotatable 3D head and hands. Use arrow keys to rotate.'));
  $('rc-prev').setAttribute('aria-label',loc('上一帧','Previous frame'));$('rc-next').setAttribute('aria-label',loc('下一帧','Next frame'));
@@ -116,7 +116,7 @@ function initOnce(){
  $('rc-play').onclick=async()=>{if(v.paused){if(v.ended)v.currentTime=0;pending=null;try{await v.play()}catch{ $('rc-error').textContent=loc('浏览器没能开始播放，请重试。','Could not start playback. Try again.');}}else v.pause()};
  $('rc-speeds').onclick=e=>{const b=e.target.closest('button');if(!b)return;v.playbackRate=Number(b.dataset.rcSpeed);$('rc-speeds').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
  for(const id of ['rc-displ','rc-hand-track'])$(id).onclick=e=>{let r=e.currentTarget.getBoundingClientRect();setFrame(Math.floor((e.clientX-r.left)/r.width*D.n))};
- $('rc-audit').onclick=()=>{const j={episode_id:D.id,frames:D.n,playback_fps:D.fps,views:B.map(x=>x[1]),capture_delta_ns:D.capture_delta_ns,head_max_timestamp_offset_ns:D.head_max_delta_ns,hand_quality:D.hands,units:D.units,coordinates:D.origin,web_video_edits:['background masking','downscaled camera views','six-view tiling','H.264 transcode at 30 fps without frame removal'],source:'https://robocap10k.com/viewer?ep='+D.id,license:'https://creativecommons.org/licenses/by/4.0/'};const u=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})),a=el('a');a.href=u;a.download='robocap-roof-audit.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2500)};
+ $('rc-audit').onclick=()=>{const j={episode_id:D.id,frames:D.n,playback_fps:D.fps,views:B.map(x=>x[1]),capture_delta_ns:D.capture_delta_ns,head_max_timestamp_offset_ns:D.head_max_delta_ns,hand_quality:D.hands,units:D.units,coordinates:D.origin,web_video_edits:['downscaled camera views','six-view tiling','H.264 transcode at 30 fps without frame removal'],source:'https://robocap10k.com/viewer?ep='+D.id,license:'https://creativecommons.org/licenses/by/4.0/'};const u=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})),a=el('a');a.href=u;a.download='robocap-roof-audit.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2500)};
  v.addEventListener('loadeddata',()=>{ready=true;['rc-play','rc-prev','rc-next','rc-seek'].forEach(id=>$(id).disabled=false);$('rc-error').textContent='';render();});
  v.addEventListener('error',()=>{$('rc-error').textContent=loc('视频未就绪：请保留 data/robocap/roof-six.mp4，或用附带的离线预览。','Video unavailable. Keep data/robocap/roof-six.mp4 or use the offline preview.')});
  v.addEventListener('seeked',()=>{if(pending!==null){report(pending,true);pending=null}else report(Math.floor(v.currentTime*D.fps+1e-6),true);render()});
@@ -125,7 +125,7 @@ function initOnce(){
  if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(cb);
  else {const animate=()=>{if(active&&!v.paused&&!v.seeking){report(Math.floor(v.currentTime*D.fps));render();}requestAnimationFrame(animate)};requestAnimationFrame(animate);}
  new ResizeObserver(()=>{if(active){render();graphs()}}).observe($('v-robocap'));gesture();
- const url=window.FT_ROBOCAP_INLINE||'./data/robocap/roof-six.mp4';
+ const url=window.FT_ROBOCAP_INLINE||('./data/robocap/roof-six.mp4'+(location.protocol==='file:'?'':'?v=source-views-2'));
  if(location.protocol==='file:'&&!window.FT_ROBOCAP_INLINE)v.src=url;
  else fetch(url).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.blob()}).then(blob=>v.src=URL.createObjectURL(blob)).catch(()=>v.src=url);
 }
